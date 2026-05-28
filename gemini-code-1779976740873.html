@@ -1,0 +1,1150 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AYT Edebiyat Yazar-Eser Bilgi Yarışması</title>
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --primary-hover: #4338ca;
+            --bg: #f8fafc;
+            --card-bg: #ffffff;
+            --text: #1e293b;
+            --success: #22c55e;
+            --error: #ef4444;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 800px;
+            width: 100%;
+            background: var(--card-bg);
+            padding: 30px;
+            border-radius: 16px;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+
+        h1 {
+            text-align: center;
+            color: var(--primary);
+            margin-bottom: 25px;
+            font-size: 24px;
+        }
+
+        /* Mod Seçim Alanı */
+        .modes-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 12px;
+            margin-bottom: 30px;
+        }
+
+        .mode-btn {
+            background: #f1f5f9;
+            border: 2px solid #e2e8f0;
+            padding: 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.2s ease;
+            font-size: 14px;
+        }
+
+        .mode-btn:hover {
+            background: #e2e8f0;
+        }
+
+        .mode-btn.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        /* Skor ve Süre Paneli */
+        .stats-panel {
+            display: flex;
+            justify-content: space-between;
+            background: #f8fafc;
+            padding: 15px 20px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            font-weight: bold;
+            border: 1px solid #e2e8f0;
+        }
+
+        .stat-item span {
+            color: var(--primary);
+            font-size: 18px;
+        }
+
+        /* Soru ve Sonuç Alanları */
+        .game-area, .result-area {
+            display: none;
+            text-align: center;
+        }
+
+        .work-box {
+            background: #f1f5f9;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            border-left: 5px solid var(--primary);
+        }
+
+        .work-type {
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #64748b;
+            margin-bottom: 5px;
+        }
+
+        .work-name {
+            font-size: 22px;
+            font-weight: bold;
+            color: #0f172a;
+        }
+
+        /* Şıklar */
+        .options-container {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .option-btn {
+            background: white;
+            border: 2px solid #e2e8f0;
+            padding: 15px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 500;
+            text-align: left;
+            transition: all 0.2s;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            border-color: var(--primary);
+            background: #fefefe;
+        }
+
+        .option-btn:disabled {
+            cursor: not-allowed;
+        }
+
+        /* Geri Bildirim İşaretleri */
+        .feedback {
+            font-size: 24px;
+            font-weight: bold;
+            display: inline-block;
+            width: 30px;
+            text-align: center;
+        }
+
+        .correct {
+            border-color: var(--success) !important;
+            background-color: #f0fdf4 !important;
+            color: #166534;
+        }
+
+        .wrong {
+            border-color: var(--error) !important;
+            background-color: #fef2f2 !important;
+            color: #991b1b;
+        }
+
+        .welcome-msg {
+            text-align: center;
+            color: #64748b;
+            font-size: 16px;
+            margin-top: 40px;
+        }
+
+        /* Sonuç Raporu Kartı */
+        .result-card {
+            background: #fafafa;
+            border: 2px dashed #cbd5e1;
+            padding: 30px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+        }
+
+        .result-title {
+            font-size: 24px;
+            color: var(--success);
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        .restart-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            font-size: 16px;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .restart-btn:hover {
+            background: var(--primary-hover);
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>AYT Edebiyat Yazar-Eser Bilgi Yarışması</h1>
+    
+    <!-- Mod Seçimi -->
+    <div class="modes-grid">
+        <button class="mode-btn" onclick="selectMode('ilk')">İslamiyet Öncesi / Geçiş</button>
+        <button class="mode-btn" onclick="selectMode('halk')">Halk Edebiyatı</button>
+        <button class="mode-btn" onclick="selectMode('divan')">Divan Edebiyatı</button>
+        <button class="mode-btn" onclick="selectMode('tanzimat')">Tanzimat Edebiyatı</button>
+        <button class="mode-btn" onclick="selectMode('servet')">Servet-i Fünun</button>
+        <button class="mode-btn" onclick="selectMode('fecri')">Fecr-i Âti</button>
+        <button class="mode-btn" onclick="selectMode('milli')">Milli Edebiyat</button>
+        <button class="mode-btn" onclick="selectMode('cumhuriyet')">Cumhuriyet Dönemi</button>
+        <button class="mode-btn" onclick="selectMode('karasik')" style="border-color: #f59e0b; background: #fffbeb;">🎲 KARIŞIK MOD</button>
+    </div>
+
+    <!-- İstatistik Paneli -->
+    <div class="stats-panel">
+        <div class="stat-item">Çözülen: <span id="progress-count">0 / 0</span></div>
+        <div class="stat-item">Doğru Cevap: <span id="correct-count">0</span></div>
+        <div class="stat-item">Süre: <span id="timer">00:00</span></div>
+    </div>
+
+    <!-- Giriş Ekranı -->
+    <div id="welcome-box" class="welcome-msg">
+        💡 Başlamak için yukarıdan bir dönem seçin veya <b>Karışık Mod</b> ile tüm havuzdan yarışın! <br><br>
+        <i>*Seçtiğiniz dönemdeki tüm eserler bittiğinde test otomatik olarak sonlanır ve raporunuz basılır.</i>
+    </div>
+
+    <!-- Oyun Alanı -->
+    <div id="game-area" class="game-area">
+        <div class="work-box">
+            <div class="work-type" id="item-type">ESER</div>
+            <div class="work-name" id="item-name">Eylül</div>
+        </div>
+
+        <div class="options-container" id="options-box">
+            <!-- Şıklar dinamik olarak buraya gelecek -->
+        </div>
+    </div>
+
+    <!-- Sonuç Ekranı -->
+    <div id="result-area" class="result-area">
+        <div class="result-card">
+            <div class="result-title">🎉 Tebrikler! Dönem Soruları Tamamlandı</div>
+            <p style="font-size: 18px; margin: 10px 0;" id="result-stats"></p>
+            <p style="font-size: 16px; color: #475569;" id="result-time"></p>
+        </div>
+        <button class="restart-btn" onclick="location.reload()">Yeniden Başla</button>
+    </div>
+</div>
+
+<script>
+// DEV ENJEKTE EDİLMİŞ AYT YAZAR-ESER VERİ HAVUZU
+const database = {
+    ilk: [
+        { yazar: "Yusuf Has Hacib", eser: "Kutadgu Bilig" },
+        { yazar: "Kaşgarlı Mahmut", eser: "Divânu Lugâti't-Türk" },
+        { yazar: "Edip Ahmet Yükneki", eser: "Atabetü'l-Hakayık" },
+        { yazar: "Ahmet Yesevi", eser: "Divân-ı Hikmet" },
+        { yazar: "Anonim", eser: "Dede Korkut Hikayeleri" },
+        { yazar: "Aprın Çor Tigin", eser: "Sevgili (İlk Türk Şairi / Şiiri)" },
+        { yazar: "Vezir Tonyukuk", eser: "Orhun Yazıtları (1. Taş)" },
+        { yazar: "Yolluğ Tigin", eser: "Kül Tigin ve Bilge Kağan Yazıtları" }
+    ],
+    halk: [
+        { yazar: "Yunus Emre", eser: "Risaletü'n-Nushiyye" },
+        { yazar: "Hacı Bektaş-ı Veli", eser: "Makalat" },
+        { yazar: "Kaygusuz Abdal", eser: "Budalaname" },
+        { yazar: "Kaygusuz Abdal", eser: "Muglataname" },
+        { yazar: "Kaygusuz Abdal", eser: "Gülistan" },
+        { yazar: "Kaygusuz Abdal", eser: "Gevhername" },
+        { yazar: "Kaygusuz Abdal", eser: "Sarayname" },
+        { yazar: "Kaygusuz Abdal", eser: "Minbername" },
+        { yazar: "Kayıkçı Kul Mustafa", eser: "Genç Osman Destanı" },
+        { yazar: "Aşık Ömer", eser: "Şairname" },
+        { yazar: "Bayburtlu Zihni", eser: "Sergüzeştname" },
+        { yazar: "Bayburtlu Zihni", eser: "Kitab-ı Hikâye-i Garibe" },
+        { yazar: "Aşık Veysel", eser: "Dostlar Beni Hatırlasın" },
+        { yazar: "Aşık Veysel", eser: "Sazımdan Sesler" },
+        { yazar: "Şeref Taşlıova", eser: "Gönül Bahçesi" },
+        { yazar: "Pir Sultan Abdal", eser: "Sarı Dolap" },
+        { yazar: "Erzurumlu İbrahim Hakkı", eser: "Marifetname" }
+    ],
+    divan: [
+        { yazar: "Mevlana", eser: "Mesnevi" },
+        { yazar: "Mevlana", eser: "Divan-ı Kebir" },
+        { yazar: "Mevlana", eser: "Fihi Ma Fih" },
+        { yazar: "Mevlana", eser: "Mecalis-i Seb'a" },
+        { yazar: "Mevlana", eser: "Mektubat" },
+        { yazar: "Sultan Veled", eser: "İbtidaname" },
+        { yazar: "Sultan Veled", eser: "Rebabname" },
+        { yazar: "Sultan Veled", eser: "İntihaname" },
+        { yazar: "Gülşehri", eser: "Mantıku't-Tayr" },
+        { yazar: "Gülşehri", eser: "Felekname" },
+        { yazar: "Aşık Paşa", eser: "Garibname" },
+        { yazar: "Ahmedi", eser: "İskendername" },
+        { yazar: "Ahmedi", eser: "Cemşid ü Hurşid" },
+        { yazar: "Şeyhi", eser: "Harname" },
+        { yazar: "Şeyhi", eser: "Hüsrev ü Şirin" },
+        { yazar: "Ali Şir Nevai", eser: "Muhakemetü'l-Luğateyn" },
+        { yazar: "Ali Şir Nevai", eser: "Mizanü'l-Evzan" },
+        { yazar: "Ali Şir Nevai", eser: "Mecalisü'n-Nefais" },
+        { yazar: "Fuzuli", eser: "Leyla vü Mecnun" },
+        { yazar: "Fuzuli", eser: "Şikâyetname" },
+        { yazar: "Fuzuli", eser: "Su Kasidesi" },
+        { yazar: "Fuzuli", eser: "Hadikatü's-Süeda" },
+        { yazar: "Fuzuli", eser: "Beng ü Bade" },
+        { yazar: "Fuzuli", eser: "Rind ü Zahid" },
+        { yazar: "Fuzuli", eser: "Sıhhat u Maraz" },
+        { yazar: "Baki", eser: "Kanuni Mersiyesi" },
+        { yazar: "Baki", eser: "Fezail-i Mekke" },
+        { yazar: "Nef'i", eser: "Siham-ı Kaza" },
+        { yazar: "Nef'i", eser: "Tuhfetü'l-Uşşak" },
+        { yazar: "Nabi", eser: "Hayriye" },
+        { yazar: "Nabi", eser: "Hayrabad" },
+        { yazar: "Nabi", eser: "Tuhfetü'l-Harameyn" },
+        { yazar: "Nabi", eser: "Surname" },
+        { yazar: "Şeyh Galip", eser: "Hüsn ü Aşk" },
+        { yazar: "Keçecizade İzzet Molla", eser: "Mihnetkeşan" },
+        { yazar: "Keçecizade İzzet Molla", eser: "Gülşen-i Aşk" },
+        { yazar: "Seydi Ali Reis", eser: "Mir'atü'l-Memalik" },
+        { yazar: "Babür Şah", eser: "Babürname" },
+        { yazar: "Katip Çelebi", eser: "Cihannüma" },
+        { yazar: "Katip Çelebi", eser: "Keşfü'z-Zünun" },
+        { yazar: "Katip Çelebi", eser: "Mizanü'l-Hakk" },
+        { yazar: "Katip Çelebi", eser: "Düsturü'l-Amel" },
+        { yazar: "Evliya Çelebi", eser: "Seyahatname" },
+        { yazar: "Mercimek Ahmet", eser: "Kabusname" },
+        { yazar: "Sinan Paşa", eser: "Tazarruname" },
+        { yazar: "Sehi Bey", eser: "Heşt Behişt" },
+        { yazar: "Hoca Dehhani", eser: "Selçuklu Şehnamesi" },
+        { yazar: "Kadı Burhaneddin", eser: "Divan (Tuyuğlarıyla Ünlü)" },
+        { yazar: "Nergisi", eser: "Nihalistân" },
+        { yazar: "Veysi", eser: "Habname" }
+    ],
+    tanzimat: [
+        { yazar: "Şinasi", eser: "Şair Evlenmesi" },
+        { yazar: "Şinasi", eser: "Durub-ı Emsal-i Osmaniye" },
+        { yazar: "Şinasi", eser: "Müntehabat-ı Eş'ar" },
+        { yazar: "Şinasi", eser: "Tercüme-i Manzume" },
+        { yazar: "Şinasi", eser: "Mukaddime-i Tercüman-ı Ahval" },
+        { yazar: "Namık Kemal", eser: "İntibah" },
+        { yazar: "Namık Kemal", eser: "Cezmi" },
+        { yazar: "Namık Kemal", eser: "Vatan yahut Silistre" },
+        { yazar: "Namık Kemal", eser: "Celaleddin Harzemşah" },
+        { yazar: "Namık Kemal", eser: "Akif Bey" },
+        { yazar: "Namık Kemal", eser: "Gülnihal" },
+        { yazar: "Namık Kemal", eser: "Zavallı Çocuk" },
+        { yazar: "Namık Kemal", eser: "Karabela" },
+        { yazar: "Namık Kemal", eser: "Tahrib-i Harabat" },
+        { yazar: "Namık Kemal", eser: "Takip" },
+        { yazar: "Namık Kemal", eser: "Renan Müdafaanamesi" },
+        { yazar: "Namık Kemal", eser: "Magosa Mektupları" },
+        { yazar: "Ziya Paşa", eser: "Eş'ar-ı Ziya" },
+        { yazar: "Ziya Paşa", eser: "Zafername" },
+        { yazar: "Ziya Paşa", eser: "Harabat" },
+        { yazar: "Ziya Paşa", eser: "Şiir ve İnşa" },
+        { yazar: "Ziya Paşa", eser: "Defter-i Amal" },
+        { yazar: "Ziya Paşa", eser: "Rüya" },
+        { yazar: "Ahmet Mithat Efendi", eser: "Letaif-i Rivayat" },
+        { yazar: "Ahmet Mithat Efendi", eser: "Kıssadan Hisse" },
+        { yazar: "Ahmet Mithat Efendi", eser: "Felatun Bey ile Rakım Efendi" },
+        { yazar: "Ahmet Mithat Efendi", eser: "Hasan Mellah" },
+        { yazar: "Ahmet Mithat Efendi", eser: "Hüseyin Fellah" },
+        { yazar: "Ahmet Mithat Efendi", eser: "Paris'te Bir Türk" },
+        { yazar: "Ahmet Mithat Efendi", eser: "Henüz Onyedi Yaşında" },
+        { yazar: "Ahmet Mithat Efendi", eser: "Müşahadat" },
+        { yazar: "Şemsettin Sami", eser: "Taaşşuk-ı Talat ve Fitnat" },
+        { yazar: "Şemsettin Sami", eser: "Kamus-ı Türki" },
+        { yazar: "Şemsettin Sami", eser: "Kamus-ı Arabi" },
+        { yazar: "Ahmet Vefik Paşa", eser: "Zor Nikah" },
+        { yazar: "Ahmet Vefik Paşa", eser: "Zoraki Tabip" },
+        { yazar: "Ahmet Vefik Paşa", eser: "Şecere-i Türki" },
+        { yazar: "Direktör Ali Bey", eser: "Seyahat Jurnali" },
+        { yazar: "Direktör Ali Bey", eser: "Ayyar Hamza" },
+        { yazar: "Direktör Ali Bey", eser: "Kokona Yatıyor" },
+        { yazar: "Recaizade Mahmut Ekrem", eser: "Araba Sevdası" },
+        { yazar: "Recaizade Mahmut Ekrem", eser: "Zemzeme" },
+        { yazar: "Recaizade Mahmut Ekrem", eser: "Talim-i Edebiyat" },
+        { yazar: "Recaizade Mahmut Ekrem", eser: "Takdir-i Elhan" },
+        { yazar: "Recaizade Mahmut Ekrem", eser: "Pejmurde" },
+        { yazar: "Recaizade Mahmut Ekrem", eser: "Afife Anjelik" },
+        { yazar: "Recaizade Mahmut Ekrem", eser: "Çok Bilen Çok Yanılır" },
+        { yazar: "Abdülhak Hamit Tarhan", eser: "Makber" },
+        { yazar: "Abdülhak Hamit Tarhan", eser: "Sahra" },
+        { yazar: "Abdülhak Hamit Tarhan", eser: "Validem" },
+        { yazar: "Abdülhak Hamit Tarhan", eser: "Eşber" },
+        { yazar: "Abdülhak Hamit Tarhan", eser: "Finten" },
+        { yazar: "Abdülhak Hamit Tarhan", eser: "Nesteren" },
+        { yazar: "Abdülhak Hamit Tarhan", eser: "Liberte" },
+        { yazar: "Sami Paşazade Sezai", eser: "Sergüzeşt" },
+        { yazar: "Sami Paşazade Sezai", eser: "Küçük Şeyler" },
+        { yazar: "Sami Paşazade Sezai", eser: "Rumuzü'l-Edeb" },
+        { yazar: "Nabizade Nazım", eser: "Karabibik" },
+        { yazar: "Nabizade Nazım", eser: "Zehra" },
+        { yazar: "Muallim Naci", eser: "Demdeme" },
+        { yazar: "Muallim Naci", eser: "Ömer'in Çocukluğu" },
+        { yazar: "Muallim Naci", eser: "Ateşpare" },
+        { yazar: "Muallim Naci", eser: "Şerare" },
+        { yazar: "Muallim Naci", eser: "Istılahat-ı Edebiyye" },
+        { yazar: "Mizancı Murat", eser: "Turfanda mı Yoksa Turfa mı?" }
+    ],
+    servet: [
+        { yazar: "Tevfik Fikret", eser: "Rübab-ı Şikeste" },
+        { yazar: "Tevfik Fikret", eser: "Halûk'un Defteri" },
+        { yazar: "Tevfik Fikret", eser: "Şermin" },
+        { yazar: "Tevfik Fikret", eser: "Sis" },
+        { yazar: "Tevfik Fikret", eser: "Han-ı Yağma" },
+        { yazar: "Tevfik Fikret", eser: "Rübabın Cevabı" },
+        { yazar: "Tevfik Fikret", eser: "Tarih-i Kadim" },
+        { yazar: "Cenab Şahabeddin", eser: "Tamat" },
+        { yazar: "Cenab Şahabeddin", eser: "Hac Yolunda" },
+        { yazar: "Cenab Şahabeddin", eser: "Avrupa Mektupları" },
+        { yazar: "Cenab Şahabeddin", eser: "Tiryaki Sözleri" },
+        { yazar: "Cenab Şahabeddin", eser: "Elhan-ı Şita" },
+        { yazar: "Cenab Şahabeddin", eser: "Afak-ı Irak" },
+        { yazar: "Cenab Şahabeddin", eser: "Yalan (Tiyatro)" },
+        { yazar: "Cenab Şahabeddin", eser: "Körebe" },
+        { yazar: "Halit Ziya Uşaklıgil", eser: "Mai ve Siyah" },
+        { yazar: "Halit Ziya Uşaklıgil", eser: "Aşk-ı Memnu" },
+        { yazar: "Halit Ziya Uşaklıgil", eser: "Kırık Hayatlar" },
+        { yazar: "Halit Ziya Uşaklıgil", eser: "Nemide" },
+        { yazar: "Halit Ziya Uşaklıgil", eser: "Bir Ölünün Defteri" },
+        { yazar: "Halit Ziya Uşaklıgil", eser: "Ferdi ve Şürekası" },
+        { yazar: "Halit Ziya Uşaklıgil", eser: "Sefile" },
+        { yazar: "Halit Ziya Uşaklıgil", eser: "Kırk Yıl" },
+        { yazar: "Halit Ziya Uşaklıgil", eser: "Saray ve Ötesi" },
+        { yazar: "Halit Ziya Uşaklıgil", eser: "Bir Acı Hikaye" },
+        { yazar: "Halit Ziya Uşaklıgil", eser: "Mensur Şiirler" },
+        { yazar: "Halit Ziya Uşaklıgil", eser: "Mezardan Sesler" },
+        { yazar: "Halit Ziya Uşaklıgil", eser: "Kabus (Tiyatro)" },
+        { yazar: "Mehmet Rauf", eser: "Eylül" },
+        { yazar: "Mehmet Rauf", eser: "Ferda-yı Garam" },
+        { yazar: "Mehmet Rauf", eser: "Siyah İnciler" },
+        { yazar: "Mehmet Rauf", eser: "Genç Kız Kalbi" },
+        { yazar: "Mehmet Rauf", eser: "Karanfil ve Yasemin" },
+        { yazar: "Mehmet Rauf", eser: "Halas" },
+        { yazar: "Mehmet Rauf", eser: "Pençe (Tiyatro)" },
+        { yazar: "Hüseyin Cahit Yalçın", eser: "Hayal İçinde" },
+        { yazar: "Hüseyin Cahit Yalçın", eser: "Nadide" },
+        { yazar: "Hüseyin Cahit Yalçın", eser: "Kavgalarım" },
+        { yazar: "Hüseyin Cahit Yalçın", eser: "Edebiyat ve Hukuk" },
+        { yazar: "Hüseyin Cahit Yalçın", eser: "Hayat-ı Muhayyel" },
+        { yazar: "Ahmet Hikmet Müftüoğlu", eser: "Haristan ve Gülistan" },
+        { yazar: "Ahmet Hikmet Müftüoğlu", eser: "Çağlayanlar" },
+        { yazar: "Ahmet Hikmet Müftüoğlu", eser: "Gönül Hanım" },
+        { yazar: "Süleyman Nazif", eser: "Gizli Figanlar" },
+        { yazar: "Süleyman Nazif", eser: "Batarya ile Ateş" },
+        { yazar: "Süleyman Nazif", eser: "Malta Geceleri" },
+        { yazar: "Süleyman Nazif", eser: "Kara Bir Gün" },
+        { yazar: "Hüseyin Rahmi Gürpınar", eser: "Şık" },
+        { yazar: "Hüseyin Rahmi Gürpınar", eser: "Mürebbiye" },
+        { yazar: "Hüseyin Rahmi Gürpınar", eser: "Şıpsevdi" },
+        { yazar: "Hüseyin Rahmi Gürpınar", eser: "Kuyruklu Yıldız Altında Bir İzdivaç" },
+        { yazar: "Hüseyin Rahmi Gürpınar", eser: "Gulyabani" },
+        { yazar: "Hüseyin Rahmi Gürpınar", eser: "Nimetşinas" },
+        { yazar: "Hüseyin Rahmi Gürpınar", eser: "Ben Deli miyim?" },
+        { yazar: "Hüseyin Rahmi Gürpınar", eser: "Cadı" },
+        { yazar: "Hüseyin Rahmi Gürpınar", eser: "Sevda Peşinde" },
+        { yazar: "Ahmet Rasim", eser: "Şehir Mektupları" },
+        { yazar: "Ahmet Rasim", eser: "Eşkâl-i Zaman" },
+        { yazar: "Ahmet Rasim", eser: "Falaka" },
+        { yazar: "Ahmet Rasim", eser: "Gülüp Ağladıklarım" },
+        { yazar: "Ahmet Rasim", eser: "Ramazan Sohbetleri" },
+        { yazar: "Ahmet Rasim", eser: "Gecelerim" },
+        { yazar: "Ali Ekrem Bolayır", eser: "Zılâl-ı İlham" }
+    ],
+    fecri: [
+        { yazar: "Ahmet Haşim", eser: "Göl Saatleri" },
+        { yazar: "Ahmet Haşim", eser: "Piyale" },
+        { yazar: "Ahmet Haşim", eser: "Bize Göre" },
+        { yazar: "Ahmet Haşim", eser: "Gurabahane-i Laklakan" },
+        { yazar: "Ahmet Haşim", eser: "Frankfurt Seyahatnamesi" },
+        { yazar: "Emin Bülent Serdaroğlu", eser: "Kin (Şiir)" },
+        { yazar: "Emin Bülent Serdaroğlu", eser: "Hatif Diye Bir Ses" },
+        { yazar: "Tahsin Nahit", eser: "Ruh-ı Bikayd" },
+        { yazar: "Tahsin Nahit", eser: "Hicranlar (Tiyatro)" },
+        { yazar: "Tahsin Nahit", eser: "Jön Türk (Tiyatro)" },
+        { yazar: "Tahsin Nahit", eser: "Firar (Tiyatro)" },
+        { yazar: "Şahabettin Süleyman", eser: "Fırtına (Tiyatro)" },
+        { yazar: "Şahabettin Süleyman", eser: "Çıkmaz Sokak" },
+        { yazar: "Müfid Ratib", eser: "Zincir (Tiyatro)" },
+        { yazar: "Müfid Ratib", eser: "Zeki Çocuk" },
+        { yazar: "Cemil Süleyman", eser: "İnhizam" },
+        { yazar: "Cemil Süleyman", eser: "Siyah Gözler" },
+        { yazar: "Cemil Süleyman", eser: "Timsal-i Aşk" },
+        { yazar: "İzzet Melih Devrim", eser: "Tezad" },
+        { yazar: "İzzet Melih Devrim", eser: "Sermed" }
+    ],
+    milli: [
+        { yazar: "Ömer Seyfettin", eser: "Yüksek Ökçeler" },
+        { yazar: "Ömer Seyfettin", eser: "Kaşağı" },
+        { yazar: "Ömer Seyfettin", eser: "Pembe İncili Kaftan" },
+        { yazar: "Ömer Seyfettin", eser: "Forsa" },
+        { yazar: "Ömer Seyfettin", eser: "Bomba" },
+        { yazar: "Ömer Seyfettin", eser: "Efruz Bey" },
+        { yazar: "Ömer Seyfettin", eser: "Ashab-ı Kehfimiz" },
+        { yazar: "Ömer Seyfettin", eser: "Primo Türk Çocuğu" },
+        { yazar: "Ömer Seyfettin", eser: "Gizli Mabed" },
+        { yazar: "Ömer Seyfettin", eser: "Falaka (Öykü)" },
+        { yazar: "Ömer Seyfettin", eser: "Harem" },
+        { yazar: "Ziya Gökalp", eser: "Türkçülüğün Esasları" },
+        { yazar: "Ziya Gökalp", eser: "Kızıl Elma" },
+        { yazar: "Ziya Gökalp", eser: "Yeni Hayat" },
+        { yazar: "Ziya Gökalp", eser: "Altın Işık" },
+        { yazar: "Ziya Gökalp", eser: "Türk Töresi" },
+        { yazar: "Ziya Gökalp", eser: "Türk Medeniyeti Tarihi" },
+        { yazar: "Ali Canip Yöntem", eser: "Geçtiğim Yol" },
+        { yazar: "Ali Canip Yöntem", eser: "Milli Edebiyat Meselesi ve Cenap Bey'le Münakaşalarımız" },
+        { yazar: "Mehmet Emin Yurdakul", eser: "Türkçe Şiirler" },
+        { yazar: "Mehmet Emin Yurdakul", eser: "Cenge Giderken" },
+        { yazar: "Mehmet Emin Yurdakul", eser: "Türk Sazı" },
+        { yazar: "Mehmet Emin Yurdakul", eser: "Ey Türk Uyan" },
+        { yazar: "Mehmet Emin Yurdakul", eser: "Tan Sesleri" },
+        { yazar: "Mehmet Emin Yurdakul", eser: "Zafer Yolunda" },
+        { yazar: "Halide Edib Adıvar", eser: "Sinekli Bakkal" },
+        { yazar: "Halide Edib Adıvar", eser: "Ateşten Gömlek" },
+        { yazar: "Halide Edib Adıvar", eser: "Vurun Kahpeye" },
+        { yazar: "Halide Edib Adıvar", eser: "Handan" },
+        { yazar: "Halide Edib Adıvar", eser: "Seviye Talip" },
+        { yazar: "Halide Edib Adıvar", eser: "Raik'in Annesi" },
+        { yazar: "Halide Edib Adıvar", eser: "Kalp Ağrısı" },
+        { yazar: "Halide Edib Adıvar", eser: "Zeyno'nun Oğlu" },
+        { yazar: "Halide Edib Adıvar", eser: "Tatarcık" },
+        { yazar: "Halide Edib Adıvar", eser: "Sonsuz Panayır" },
+        { yazar: "Halide Edib Adıvar", eser: "Türk'ün Ateşle İmtihanı" },
+        { yazar: "Halide Edib Adıvar", eser: "Mor Salkımlı Ev" },
+        { yazar: "Halide Edib Adıvar", eser: "Dağa Çıkan Kurt" },
+        { yazar: "Halide Edib Adıvar", eser: "Kenan Çobanları (Opera/Tiyatro)" },
+        { yazar: "Mehmet Âkif Ersoy", eser: "Safahat" },
+        { yazar: "Mehmet Âkif Ersoy", eser: "Süleymaniye Kürsüsünde" },
+        { yazar: "Mehmet Âkif Ersoy", eser: "Hakkın Sesleri" },
+        { yazar: "Mehmet Âkif Ersoy", eser: "Fatih Kürsüsünde" },
+        { yazar: "Mehmet Âkif Ersoy", eser: "Hatıralar" },
+        { yazar: "Mehmet Âkif Ersoy", eser: "Asım" },
+        { yazar: "Mehmet Âkif Ersoy", eser: "Gölgeler" },
+        { yazar: "Mehmet Âkif Ersoy", eser: "Küfe" },
+        { yazar: "Mehmet Âkif Ersoy", eser: "Seyfi Baba" },
+        { yazar: "Mehmet Âkif Ersoy", eser: "Mahalle Kahvesi" },
+        { yazar: "Yahya Kemal Beyatlı", eser: "Kendi Gök Kubbemiz" },
+        { yazar: "Yahya Kemal Beyatlı", eser: "Eski Şiirin Rüzgariyle" },
+        { yazar: "Yahya Kemal Beyatlı", eser: "Rubailer ve Hayyam Rubailerini Türkçe Söyleyiş" },
+        { yazar: "Yahya Kemal Beyatlı", eser: "Eğil Dağlar" },
+        { yazar: "Yahya Kemal Beyatlı", eser: "Aziz İstanbul" },
+        { yazar: "Yahya Kemal Beyatlı", eser: "Siyasi Hikayeler" },
+        { yazar: "Yahya Kemal Beyatlı", eser: "Edebiyata Dair" },
+        { yazar: "Neyzen Tevfik", eser: "Hiç" },
+        { yazar: "Neyzen Tevfik", eser: "Azâb-ı Mukaddes" },
+        { yazar: "Musahipzade Celal", eser: "Köprülüler" },
+        { yazar: "Musahipzade Celal", eser: "İstanbul Efendisi" },
+        { yazar: "Musahipzade Celal", eser: "Lale Devri" },
+        { yazar: "Musahipzade Celal", eser: "Macun Hokkası" },
+        { yazar: "Musahipzade Celal", eser: "Yedekçi" },
+        { yazar: "Musahipzade Celal", eser: "Fermanlı Deli Hazretleri" },
+        { yazar: "Musahipzade Celal", eser: "Aynaroz Kadısı" },
+        { yazar: "İbnürrefik Ahmet Nuri Sekizinci", eser: "Hisse-i Şayia" },
+        { yazar: "İbnürrefik Ahmet Nuri Sekizinci", eser: "Ceza Kanunu" }
+    ],
+    cumhuriyet: [
+        { yazar: "Refik Halit Karay", eser: "Memleket Hikayeleri" },
+        { yazar: "Refik Halit Karay", eser: "Gurbet Hikayeleri" },
+        { yazar: "Refik Halit Karay", eser: "İstanbul'un İçyüzü" },
+        { yazar: "Refik Halit Karay", eser: "Bugünün Saraylısı" },
+        { yazar: "Refik Halit Karay", eser: "Yezidin Kızı" },
+        { yazar: "Refik Halit Karay", eser: "Çete" },
+        { yazar: "Refik Halit Karay", eser: "Sürgün" },
+        { yazar: "Refik Halit Karay", eser: "Anahtar" },
+        { yazar: "Refik Halit Karay", eser: "Nilgün" },
+        { yazar: "Refik Halit Karay", eser: "Guguklu Saat" },
+        { yazar: "Reşat Nuri Güntekin", eser: "Çalıkuşu" },
+        { yazar: "Reşat Nuri Güntekin", eser: "Yaprak Dökümü" },
+        { yazar: "Reşat Nuri Güntekin", eser: "Dudaktan Kalbe" },
+        { yazar: "Reşat Nuri Güntekin", eser: "Gizli El" },
+        { yazar: "Reşat Nuri Güntekin", eser: "Damga" },
+        { yazar: "Reşat Nuri Güntekin", eser: "Acımak" },
+        { yazar: "Reşat Nuri Güntekin", eser: "Yeşil Gece" },
+        { yazar: "Reşat Nuri Güntekin", eser: "Miskinler Tekkesi" },
+        { yazar: "Reşat Nuri Güntekin", eser: "Kavak Yelleri" },
+        { yazar: "Reşat Nuri Güntekin", eser: "Anadolu Notları" },
+        { yazar: "Reşat Nuri Güntekin", eser: "Tanrı Misafiri" },
+        { yazar: "Reşat Nuri Güntekin", eser: "Sönmüş Yıldızlar" },
+        { yazar: "Reşat Nuri Güntekin", eser: "Hançer (Tiyatro)" },
+        { yazar: "Reşat Nuri Güntekin", eser: "Eski Şarkı" },
+        { yazar: "Yakup Kadri Karaosmanoğlu", eser: "Yaban" },
+        { yazar: "Yakup Kadri Karaosmanoğlu", eser: "Kiralık Konak" },
+        { yazar: "Yakup Kadri Karaosmanoğlu", eser: "Nur Baba" },
+        { yazar: "Yakup Kadri Karaosmanoğlu", eser: "Hüküm Gecesi" },
+        { yazar: "Yakup Kadri Karaosmanoğlu", eser: "Sodom ve Gomore" },
+        { yazar: "Yakup Kadri Karaosmanoğlu", eser: "Ankara" },
+        { yazar: "Yakup Kadri Karaosmanoğlu", eser: "Panorama" },
+        { yazar: "Yakup Kadri Karaosmanoğlu", eser: "Bir Sürgün" },
+        { yazar: "Yakup Kadri Karaosmanoğlu", eser: "Hep O Şarkı" },
+        { yazar: "Yakup Kadri Karaosmanoğlu", eser: "Erenlerin Bağından" },
+        { yazar: "Yakup Kadri Karaosmanoğlu", eser: "Okun Ucundan" },
+        { yazar: "Yakup Kadri Karaosmanoğlu", eser: "Zoraki Diplomat" },
+        { yazar: "Yakup Kadri Karaosmanoğlu", eser: "Anamın Kitabı" },
+        { yazar: "Yakup Kadri Karaosmanoğlu", eser: "Gençlik ve Edebiyat Hatıraları" },
+        { yazar: "Peyami Safa", eser: "Dokuzuncu Hariciye Koğuşu" },
+        { yazar: "Peyami Safa", eser: "Fatih-Harbiye" },
+        { yazar: "Peyami Safa", eser: "Sözde Kızlar" },
+        { yazar: "Peyami Safa", eser: "Şimşek" },
+        { yazar: "Peyami Safa", eser: "Mahşer" },
+        { yazar: "Peyami Safa", eser: "Bir Akşamdı" },
+        { yazar: "Peyami Safa", eser: "Matmazel Noraliya'nın Koltuğu" },
+        { yazar: "Peyami Safa", eser: "Yalnızız" },
+        { yazar: "Peyami Safa", eser: "Biz İnsanlar" },
+        { yazar: "Peyami Safa", eser: "Cingöz Recai (Polisiye Serisi)" },
+        { yazar: "Ahmet Hamdi Tanpınar", eser: "Huzur" },
+        { yazar: "Ahmet Hamdi Tanpınar", eser: "Saatleri Ayarlama Enstitüsü" },
+        { yazar: "Ahmet Hamdi Tanpınar", eser: "Sahnenin Dışındakiler" },
+        { yazar: "Ahmet Hamdi Tanpınar", eser: "Mahur Beste" },
+        { yazar: "Ahmet Hamdi Tanpınar", eser: "Aydaki Kadın" },
+        { yazar: "Ahmet Hamdi Tanpınar", eser: "Beş Şehir" },
+        { yazar: "Ahmet Hamdi Tanpınar", eser: "Abdullah Efendinin Rüyaları" },
+        { yazar: "Ahmet Hamdi Tanpınar", eser: "Yaz Yağmuru" },
+        { yazar: "Ahmet Hamdi Tanpınar", eser: "XIX. Asır Türk Edebiyatı Tarihi" },
+        { yazar: "Tarık Buğra", eser: "Küçük Ağa" },
+        { yazar: "Tarık Buğra", eser: "Osmancık" },
+        { yazar: "Tarık Buğra", eser: "Küçük Ağa Ankara'da" },
+        { yazar: "Tarık Buğra", eser: "Firavun İmanı" },
+        { yazar: "Tarık Buğra", eser: "İbişin Rüyası" },
+        { yazar: "Tarık Buğra", eser: "Yalnızlar" },
+        { yazar: "Tarık Buğra", eser: "Yağmur Beklerken" },
+        { yazar: "Tarık Buğra", eser: "Dönemeçte" },
+        { yazar: "Tarık Buğra", eser: "Oğlumuz" },
+        { yazar: "Tarık Buğra", eser: "Yarın Diye Bir Şey Yoktur" },
+        { yazar: "Tarık Buğra", eser: "Ayakta Durmak İstiyorum (Tiyatro)" },
+        { yazar: "Mustafa Necati Sepetçioğlu", eser: "Kilit" },
+        { yazar: "Mustafa Necati Sepetçioğlu", eser: "Anahtar (Sepetçioğlu Romanı)" },
+        { yazar: "Mustafa Necati Sepetçioğlu", eser: "Kapı" },
+        { yazar: "Mustafa Necati Sepetçioğlu", eser: "Konak" },
+        { yazar: "Mustafa Necati Sepetçioğlu", eser: "Çatı" },
+        { yazar: "Samiha Ayverdi", eser: "İbrahim Efendi Konağı" },
+        { yazar: "Samiha Ayverdi", eser: "Mesihpaşa İmamı" },
+        { yazar: "Samiha Ayverdi", eser: "Aşk Budur" },
+        { yazar: "Samiha Ayverdi", eser: "Batmayan Gün" },
+        { yazar: "Abdülhak Şinasi Hisar", eser: "Fehim Bey ve Biz" },
+        { yazar: "Abdülhak Şinasi Hisar", eser: "Çamlıcadaki Eniştemiz" },
+        { yazar: "Abdülhak Şinasi Hisar", eser: "Ali Nizami Beyin Alafrangalığı ve Şeyhliği" },
+        { yazar: "Abdülhak Şinasi Hisar", eser: "Boğaziçi Mehtapları" },
+        { yazar: "Abdülhak Şinasi Hisar", eser: "Boğaziçi Yalıları" },
+        { yazar: "Kemal Tahir", eser: "Devlet Ana" },
+        { yazar: "Kemal Tahir", eser: "Yorgun Savaşçı" },
+        { yazar: "Kemal Tahir", eser: "Esir Şehrin İnsanları" },
+        { yazar: "Kemal Tahir", eser: "Esir Şehrin Mahpusu" },
+        { yazar: "Kemal Tahir", eser: "Kelleci Memet" },
+        { yazar: "Kemal Tahir", eser: "Yol Ayrımı" },
+        { yazar: "Kemal Tahir", eser: "Sağırdere" },
+        { yazar: "Kemal Tahir", eser: "Körduman" },
+        { yazar: "Kemal Tahir", eser: "Rahmet Yolları Kesti" },
+        { yazar: "Kemal Tahir", eser: "Bozkırdaki Çekirdek" },
+        { yazar: "Kemal Tahir", eser: "Kurt Kanunu" },
+        { yazar: "Orhan Kemal", eser: "Ekmek Kavgası" },
+        { yazar: "Orhan Kemal", eser: "Hanımın Çiftliği" },
+        { yazar: "Orhan Kemal", eser: "Baba Evi" },
+        { yazar: "Orhan Kemal", eser: "Avare Yıllar" },
+        { yazar: "Orhan Kemal", eser: "Murtaza" },
+        { yazar: "Orhan Kemal", eser: "Cemile" },
+        { yazar: "Orhan Kemal", eser: "Bereketli Topraklar Üzerinde" },
+        { yazar: "Orhan Kemal", eser: "Gurbet Kuşları" },
+        { yazar: "Orhan Kemal", eser: "Eskici ve Oğulları" },
+        { yazar: "Orhan Kemal", eser: "72. Koğuş" },
+        { yazar: "Orhan Kemal", eser: "Suçlu" },
+        { yazar: "Yaşar Kemal", eser: "İnce Memed" },
+        { yazar: "Yaşar Kemal", eser: "Teneke" },
+        { yazar: "Yaşar Kemal", eser: "Yer Demir Gök Bakır" },
+        { yazar: "Yaşar Kemal", eser: "Ortadirek" },
+        { yazar: "Yaşar Kemal", eser: "Ölmez Otu" },
+        { yazar: "Yaşar Kemal", eser: "Çakırcalı Efe" },
+        { yazar: "Yaşar Kemal", eser: "Demirciler Çarşısı Cinayeti" },
+        { yazar: "Yaşar Kemal", eser: "Yusufçuk Yusuf" },
+        { yazar: "Yaşar Kemal", eser: "Yılanı Öldürseler" },
+        { yazar: "Yaşar Kemal", eser: "Kuşlar da Gitti" },
+        { yazar: "Yaşar Kemal", eser: "Deniz Küstü" },
+        { yazar: "Yaşar Kemal", eser: "Fırat Suyu Kan Akıyor Baksana" },
+        { yazar: "Yaşar Kemal", eser: "Sarı Sıcak" },
+        { yazar: "Yaşar Kemal", eser: "Çukurova Yana Yana" },
+        { yazar: "Fakir Baykurt", eser: "Yılanların Öcü" },
+        { yazar: "Fakir Baykurt", eser: "Irazcanın Dirliği" },
+        { yazar: "Fakir Baykurt", eser: "Onuncu Köy" },
+        { yazar: "Fakir Baykurt", eser: "Kaplumbağalar" },
+        { yazar: "Fakir Baykurt", eser: "Tırpan" },
+        { yazar: "Fakir Baykurt", eser: "Yüksek Fırınlar" },
+        { yazar: "Talip Apaydın", eser: "Sarı Traktör" },
+        { yazar: "Talip Apaydın", eser: "Yarbükü" },
+        { yazar: "Talip Apaydın", eser: "Emmioğlu" },
+        { yazar: "Talip Apaydın", eser: "Ortakçılar" },
+        { yazar: "Talip Apaydın", eser: "Define" },
+        { yazar: "Talip Apaydın", eser: "Toz Duman İçinde" },
+        { yazar: "Kemal Bilbaşar", eser: "Cemo" },
+        { yazar: "Kemal Bilbaşar", eser: "Memo" },
+        { yazar: "Kemal Bilbaşar", eser: "Denizin Çağırışı" },
+        { yazar: "Kemal Bilbaşar", eser: "Yeşil Gölge" },
+        { yazar: "Kemal Bilbaşar", eser: "Anadolu'dan Hikayeler" },
+        { yazar: "Samim Kocagöz", eser: "Kalpaklılar" },
+        { yazar: "Samim Kocagöz", eser: "Doludizgin" },
+        { yazar: "Samim Kocagöz", eser: "Yılan Hikayesi" },
+        { yazar: "Samim Kocagöz", eser: "Bir Karış Toprak" },
+        { yazar: "Samim Kocagöz", eser: "Onbinlerin Dönüşü" },
+        { yazar: "Samim Kocagöz", eser: "Sam amca" },
+        { yazar: "Necati Cumalı", eser: "Susuz Yaz" },
+        { yazar: "Necati Cumalı", eser: "Tütün Zamanı (Zeliha)" },
+        { yazar: "Necati Cumalı", eser: "Yağmurlar ve Topraklar" },
+        { yazar: "Necati Cumalı", eser: "Acı Tütün" },
+        { yazar: "Necati Cumalı", eser: "Makedonya 1900" },
+        { yazar: "Necati Cumalı", eser: "Dila Hanım" },
+        { yazar: "Necati Cumalı", eser: "Nalınlar (Tiyatro)" },
+        { yazar: "Necati Cumalı", eser: "Derya Gülü" },
+        { yazar: "Necati Cumalı", eser: "Boş Beşik" },
+        { yazar: "Sadri Ertem", eser: "Çıkrıklar Durunca" },
+        { yazar: "Sadri Ertem", eser: "Bir Varmış Bir Yokmuş" },
+        { yazar: "Sadri Ertem", eser: "Düşkünler" },
+        { yazar: "Sadri Ertem", eser: "Silindir Şapka Giyen Köylü" },
+        { yazar: "Sadri Ertem", eser: "Bacayı İndir Bacayı Kaldır" },
+        { yazar: "Sabahattin Ali", eser: "Kuyucaklı Yusuf" },
+        { yazar: "Sabahattin Ali", eser: "Kürk Mantolu Madonna" },
+        { yazar: "Sabahattin Ali", eser: "İçimizdeki Şeytan" },
+        { yazar: "Sabahattin Ali", eser: "Değirmen" },
+        { yazar: "Sabahattin Ali", eser: "Kağnı" },
+        { yazar: "Sabahattin Ali", eser: "Ses" },
+        { yazar: "Sabahattin Ali", eser: "Yeni Dünya" },
+        { yazar: "Sabahattin Ali", eser: "Sırça Köşk" },
+        { yazar: "Sait Faik Abasıyanık", eser: "Semaver" },
+        { yazar: "Sait Faik Abasıyanık", eser: "Sarnıç" },
+        { yazar: "Sait Faik Abasıyanık", eser: "Şahmerdan" },
+        { yazar: "Sait Faik Abasıyanık", eser: "Lüzumsuz Adam" },
+        { yazar: "Sait Faik Abasıyanık", eser: "Mahalle Kahvesi (Abasıyanık)" },
+        { yazar: "Sait Faik Abasıyanık", eser: "Havuz Başı" },
+        { yazar: "Sait Faik Abasıyanık", eser: "Son Kuşlar" },
+        { yazar: "Sait Faik Abasıyanık", eser: "Alemdağda Var Bir Yılan" },
+        { yazar: "Sait Faik Abasıyanık", eser: "Az şekerli" },
+        { yazar: "Sait Faik Abasıyanık", eser: "Tüneldeki Çocuk" },
+        { yazar: "Sait Faik Abasıyanık", eser: "Medar-ı Maişet Motoru (Birtakım İnsanlar)" },
+        { yazar: "Sait Faik Abasıyanık", eser: "Kayıp Aranıyor" },
+        { yazar: "Memduh Şevket Esendal", eser: "Ayaşlı ve Kiracıları" },
+        { yazar: "Memduh Şevket Esendal", eser: "Miras" },
+        { yazar: "Memduh Şevket Esendal", eser: "Vassaf Bey" },
+        { yazar: "Memduh Şevket Esendal", eser: "Otlakçı" },
+        { yazar: "Memduh Şevket Esendal", eser: "Mendil Altında" },
+        { yazar: "Memduh Şevket Esendal", eser: "Sahan Külbastısı" },
+        { yazar: "Memduh Şevket Esendal", eser: "Veysel Çavuş" },
+        { yazar: "Memduh Şevket Esendal", eser: "Temiz Sevgiler" },
+        { yazar: "Memduh Şevket Esendal", eser: "Ev Ona Yakıştı" },
+        { yazar: "Haldun Taner", eser: "Keşanlı Ali Destanı" },
+        { yazar: "Haldun Taner", eser: "Gözlerimi Kaparım Vazifemi Yaparım" },
+        { yazar: "Haldun Taner", eser: "Zilli Zarife" },
+        { yazar: "Haldun Taner", eser: "Sersem Kocanın Kurnaz Karısı" },
+        { yazar: "Haldun Taner", eser: "Ayışığında Çalışkur" },
+        { yazar: "Haldun Taner", eser: "Günün Adamı" },
+        { yazar: "Haldun Taner", eser: "Dışardakiler" },
+        { yazar: "Haldun Taner", eser: "Fazilet Eczanesi" },
+        { yazar: "Haldun Taner", eser: "Huzur Çıkmazı" },
+        { yazar: "Haldun Taner", eser: "Yaşasın Demokrasi" },
+        { yazar: "Haldun Taner", eser: "Tuş" },
+        { yazar: "Haldun Taner", eser: "Şişhane'ye Yağmur Yağıyordu" },
+        { yazar: "Haldun Taner", eser: "Sancho'nun Sabah Yürüyüşü" },
+        { yazar: "Haldun Taner", eser: "Onikiye Bir Var" },
+        { yazar: "Haldun Taner", eser: "Konçinalar" },
+        { yazar: "Yusuf Atılgan", eser: "Aylak Adam" },
+        { yazar: "Yusuf Atılgan", eser: "Anayurt Oteli" },
+        { yazar: "Yusuf Atılgan", eser: "Canistan" },
+        { yazar: "Yusuf Atılgan", eser: "Bodur Minareden Öte" },
+        { yazar: "Oğuz Atay", eser: "Tutunamayanlar" },
+        { yazar: "Oğuz Atay", eser: "Tehlikeli Oyunlar" },
+        { yazar: "Oğuz Atay", eser: "Bir Bilim Adamının Romantizm/Romanı" },
+        { yazar: "Oğuz Atay", eser: "Eylembilim" },
+        { yazar: "Oğuz Atay", eser: "Korkuyu Beklerken" },
+        { yazar: "Oğuz Atay", eser: "Oyunlarla Yaşayanlar (Tiyatro)" },
+        { yazar: "Adalet Ağaoğlu", eser: "Ölmeye Yatmak" },
+        { yazar: "Adalet Ağaoğlu", eser: "Bir Düğün Gecesi" },
+        { yazar: "Adalet Ağaoğlu", eser: "Hayır..." },
+        { yazar: "Adalet Ağaoğlu", eser: "Fikrimin İnce Gülü" },
+        { yazar: "Adalet Ağaoğlu", eser: "Yazsonu" },
+        { yazar: "Adalet Ağaoğlu", eser: "Üç Beş Kişi" },
+        { yazar: "Adalet Ağaoğlu", eser: "Ruh Üşümesi" },
+        { yazar: "Adalet Ağaoğlu", eser: "Romantik Bir Viyana Yazı" },
+        { yazar: "Adalet Ağaoğlu", eser: "Yüksek Gerilim" },
+        { yazar: "Adalet Ağaoğlu", eser: "Hadi Gidelim" },
+        { yazar: "Adalet Ağaoğlu", eser: "Çatıdaki Çatlak (Tiyatro)" },
+        { yazar: "Ferit Edgü", eser: "Kimse" },
+        { yazar: "Ferit Edgü", eser: "O (Hakkari'de Bir Mevsim)" },
+        { yazar: "Ferit Edgü", eser: "Eylülün Gölgesinde Bir Yazdı" },
+        { yazar: "Ferit Edgü", eser: "Kaçkınlar" },
+        { yazar: "Ferit Edgü", eser: "Bozgun" },
+        { yazar: "Ferit Edgü", eser: "Doğu Öyküleri" },
+        { yazar: "Ferit Edgü", eser: "Çığlık" },
+        { yazar: "Pınar Kür", eser: "Yarın Yarın" },
+        { yazar: "Pınar Kür", eser: "Küçük Oyuncu" },
+        { yazar: "Pınar Kür", eser: "Asılacak Kadın" },
+        { yazar: "Pınar Kür", eser: "Bitmeyen Aşk" },
+        { yazar: "Pınar Kür", eser: "Bir Cinayet Romanı" },
+        { yazar: "Pınar Kür", eser: "Akışı Olmayan Bir Suda" },
+        { yazar: "Bukett Uzuner", eser: "İki Yeşil Su Samuru" },
+        { yazar: "Buket Uzuner", eser: "Balık İzlerinin Sesi" },
+        { yazar: "Buket Uzuner", eser: "Kumral Ada Mavi Tuna" },
+        { yazar: "Buket Uzuner", eser: "Uzun Beyaz Bulut-Gelibolu" },
+        { yazar: "İhsan Oktay Anar", eser: "Puslu Kıtalar Atlası" },
+        { yazar: "İhsan Oktay Anar", eser: "Kitab-ül Hiyel" },
+        { yazar: "İhsan Oktay Anar", eser: "Efrasiyab'ın Hikayeleri" },
+        { yazar: "İhsan Oktay Anar", eser: "Amat" },
+        { yazar: "İhsan Oktay Anar", eser: "Suskunlar" },
+        { yazar: "İhsan Oktay Anar", eser: "Yedinci Gün" },
+        { yazar: "İhsan Oktay Anar", eser: "Galîz Kahraman" },
+        { yazar: "Bilge Karasu", eser: "Gece" },
+        { yazar: "Bilge Karasu", eser: "Kılavuz" },
+        { yazar: "Bilge Karasu", eser: "Troya'da Ölüm Vardı" },
+        { yazar: "Bilge Karasu", eser: "Uzun Sürmüş Bir Günün Akşamı" },
+        { yazar: "Bilge Karasu", eser: "Göçmüş Kediler Bahçesi" },
+        { yazar: "Bilge Karasu", eser: "Kısmet Büfesi" },
+        { yazar: "Rasim Özdenören", eser: "Gül Yetiştiren Adam" },
+        { yazar: "Rasim Özdenören", eser: "Hastalar ve Işıklar" },
+        { yazar: "Rasim Özdenören", eser: "Çözülme" },
+        { yazar: "Rasim Özdenören", eser: "Çarpılmışlar" },
+        { yazar: "Rasim Özdenören", eser: "Denize Açılan Kapı" },
+        { yazar: "Rasim Özdenören", eser: "Ansızın Yola Çıkmak" },
+        { yazar: "Mustafa Kutlu", eser: "Yokuşa Akan Sular" },
+        { yazar: "Mustafa Kutlu", eser: "Yoksulluk İçimizde" },
+        { yazar: "Mustafa Kutlu", eser: "Ya Tahammül Ya Sefer" },
+        { yazar: "Mustafa Kutlu", eser: "Bu Böyledir" },
+        { yazar: "Mustafa Kutlu", eser: "Sır" },
+        { yazar: "Mustafa Kutlu", eser: "Mavi Kuş" },
+        { yazar: "Mustafa Kutlu", eser: "Uzun Hikaye" },
+        { yazar: "Mustafa Kutlu", eser: "Rüzgarlı Pazar" },
+        { yazar: "Mustafa Kutlu", eser: "Chef" },
+        { yazar: "Orhan Pamuk", eser: "Cevdet Bey ve Oğulları" },
+        { yazar: "Orhan Pamuk", eser: "Sessiz Ev" },
+        { yazar: "Orhan Pamuk", eser: "Beyaz Kale" },
+        { yazar: "Orhan Pamuk", eser: "Kara Kitap" },
+        { yazar: "Orhan Pamuk", eser: "Yeni Hayat (Pamuk)" },
+        { yazar: "Orhan Pamuk", eser: "Benim Adım Kırmızı" },
+        { yazar: "Orhan Pamuk", eser: "Kar" },
+        { yazar: "Orhan Pamuk", eser: "Masumiyet Müzesi" },
+        { yazar: "Orhan Pamuk", eser: "Kafamda Bir Tuhaflık" },
+        { yazar: "Orhan Pamuk", eser: "Kırmızı Saçlı Kadın" },
+        { yazar: "Tarık Dursun K.", eser: "Rıza Beyin Aile Evi" },
+        { yazar: "Tarık Dursun K.", eser: "İnsan Kurdu" },
+        { yazar: "Tarık Dursun K.", eser: "Alçaktan Uçan Güvercin" },
+        { yazar: "Tarık Dursun K.", eser: "Kurşun Ata Ata Biter" },
+        { yazar: "Necip Fazıl Kısakürek", eser: "Örümcek Ağı" },
+        { yazar: "Necip Fazıl Kısakürek", eser: "Kaldırımlar" },
+        { yazar: "Necip Fazıl Kısakürek", eser: "Ben ve Ötesi" },
+        { yazar: "Necip Fazıl Kısakürek", eser: "Sonsuzluk Kervanı" },
+        { yazar: "Necip Fazıl Kısakürek", eser: "Çile" },
+        { yazar: "Necip Fazıl Kısakürek", eser: "Tohum (Tiyatro)" },
+        { yazar: "Necip Fazıl Kısakürek", eser: "Bir Adam Yaratmak" },
+        { yazar: "Necip Fazıl Kısakürek", eser: "Künye (Tiyatro)" },
+        { yazar: "Necip Fazıl Kısakürek", eser: "Sabır Taşı" },
+        { yazar: "Necip Fazıl Kısakürek", eser: "Para (Tiyatro)" },
+        { yazar: "Necip Fazıl Kısakürek", eser: "Reis Bey" },
+        { yazar: "Necip Fazıl Kısakürek", eser: "Ahşap Konak" },
+        { yazar: "Necip Fazıl Kısakürek", eser: "Aynadaki Yalan" },
+        { yazar: "Asaf Hâlet Çelebi", eser: "He" },
+        { yazar: "Asaf Hâlet Çelebi", eser: "Lamelif" },
+        { yazar: "Asaf Hâlet Çelebi", eser: "Om Mani Padme Hum" },
+        { yazar: "Ahmet Muhip Dıranas", eser: "Şiirler (Fahriye Abla, Serenad)" },
+        { yazar: "Ahmet Muhip Dıranas", eser: "Gölgeler (Tiyatro)" },
+        { yazar: "Ahmet Muhip Dıranas", eser: "O Böyle İstemezdi" },
+        { yazar: "Cahit Sıtkı Tarancı", eser: "Ömrümde Sükut" },
+        { yazar: "Cahit Sıtkı Tarancı", eser: "Otuz Beş Yaş" },
+        { yazar: "Cahit Sıtkı Tarancı", eser: "Düşten Güzel" },
+        { yazar: "Cahit Sıtkı Tarancı", eser: "Sonrası" },
+        { yazar: "Cahit Sıtkı Tarancı", eser: "Ziya'ya Mektuplar" },
+        { yazar: "Ziya Osman Saba", eser: "Sebil ve Güvercinler" },
+        { yazar: "Ziya Osman Saba", eser: "Geçen Zaman" },
+        { yazar: "Ziya Osman Saba", eser: "Nefes Almak" },
+        { yazar: "Ziya Osman Saba", eser: "Mesut İnsanlar Fotoğrafhanesi" },
+        { yazar: "Ziya Osman Saba", eser: "Değişen İstanbul" },
+        { yazar: "Yaşar Nabi Nayır", eser: "Kahramanlar" },
+        { yazar: "Yaşar Nabi Nayır", eser: "Onar Mısra" },
+        { yazar: "Nazım Hikmet Ran", eser: "835 Satır" },
+        { yazar: "Nazım Hikmet Ran", eser: "Jokond ile Si-Ya-U" },
+        { yazar: "Nazım Hikmet Ran", eser: "Varan 3" },
+        { yazar: "Nazım Hikmet Ran", eser: "1+1=Bir" },
+        { yazar: "Nazım Hikmet Ran", eser: "Sesini Kaybeden Şehir" },
+        { yazar: "Nazım Hikmet Ran", eser: "Benerci Kendini Niçin Öldürdü?" },
+        { yazar: "Nazım Hikmet Ran", eser: "Taranta Babu'ya Mektuplar" },
+        { yazar: "Nazım Hikmet Ran", eser: "Simavne Kadısı Oğlu Şeyh Bedreddin Destanı" },
+        { yazar: "Nazım Hikmet Ran", eser: "Memleketimden İnsan Manzaraları" },
+        { yazar: "Nazım Hikmet Ran", eser: "Kurtuluş Savaşı Destanı (Kuvâyi Milliye Destanı)" },
+        { yazar: "Nazım Hikmet Ran", eser: "Kafatası (Tiyatro)" },
+        { yazar: "Nazım Hikmet Ran", eser: "Bir Ölü Evi (Yolcu)" },
+        { yazar: "Nazım Hikmet Ran", eser: "Ferhad ile Şirin" },
+        { yazar: "Rıfat Ilgaz", eser: "Hababam Sınıfı" },
+        { yazar: "Rıfat Ilgaz", eser: "Karartma Geceleri" },
+        { yazar: "Rıfat Ilgaz", eser: "Sarı Yazma" },
+        { yazar: "Rıfat Ilgaz", eser: "Yarenlik" },
+        { yazar: "Rıfat Ilgaz", eser: "Sınıf" },
+        { yazar: "Rıfat Ilgaz", eser: "Yaşadıkça" },
+        { yazar: "Rıfat Ilgaz", eser: "Üsküdar'da Sabah Oldu" },
+        { yazar: "Ataol Behramoğlu", eser: "Bir Ermeni General" },
+        { yazar: "Ataol Behramoğlu", eser: "Bir Gün Mutlaka" },
+        { yazar: "Ataol Behramoğlu", eser: "Yolculuk, Özlem, Cesaret ve Kavga Şiirleri" },
+        { yazar: "Ataol Behramoğlu", eser: "Ne Yağmur... Ne Şiirler..." },
+        { yazar: "Ataol Behramoğlu", eser: "Bebeklerin Ulusu Yok" },
+        { yazar: "Ataol Behramoğlu", eser: "Yaşadıklarımdan Öğrendiğim Bir Şey Var" },
+        { yazar: "İsmet Özel", eser: "Geceleyin Bir Koşu" },
+        { yazar: "İsmet Özel", eser: "Evet, İsyan" },
+        { yazar: "İsmet Özel", eser: "Cinayetler Kitabı" },
+        { yazar: "İsmet Özel", eser: "Celladıma Gülümserken" },
+        { yazar: "İsmet Özel", eser: "Erbain" },
+        { yazar: "İsmet Özel", eser: "Üç Mesele" },
+        { yazar: "Süreyya Berfe", eser: "Gün Ola" },
+        { yazar: "Süreyya Berfe", eser: "Savrulan" },
+        { yazar: "Nihat Behram", eser: "Hayatımız Üstüne Şiirler" },
+        { yazar: "Nihat Behram", eser: "Fırtınayla Borayla Denenmiş Şiirler" },
+        { yazar: "Turan Oflazoğlu", eser: "IV. Murat" },
+        { yazar: "Turan Oflazoğlu", eser: "Deli İbrahim" },
+        { yazar: "Turan Oflazoğlu", eser: "Genç Osman (Tiyatro)" },
+        { yazar: "Turan Oflazoğlu", eser: "Kösem Sultan" },
+        { yazar: "Turan Oflazoğlu", eser: "Bizans Düştü" },
+        { yazar: "Turan Oflazoğlu", eser: "Sokrates Savunuyor" },
+        { yazar: "Turan Oflazoğlu", eser: "Elif Ana" },
+        { yazar: "Orhan Asena", eser: "Hürrem Sultan" },
+        { yazar: "Orhan Asena", eser: "Tanrılar ve İnsanlar (Gılgameş)" },
+        { yazar: "Orhan Asena", eser: "Tohum ve Toprak (Alemdar Mustafa Paşa)" },
+        { yazar: "Orhan Asena", eser: "Atçalı Kel Mehmet" },
+        { yazar: "Orhan Asena", eser: "Feten / Ölü Kentin Nabzı" },
+        { yazar: "Orhan Asena", eser: "Yalan (Asena)" },
+        { yazar: "Güngör Dilmen", eser: "Midas'ın Kulakları" },
+        { yazar: "Güngör Dilmen", eser: "Midas'ın Altınları" },
+        { yazar: "Güngör Dilmen", eser: "Midas'ın Kördüğümü" },
+        { yazar: "Güngör Dilmen", eser: "Canlı Maymun Lokantası" },
+        { yazar: "Güngör Dilmen", eser: "Kurban" },
+        { yazar: "Güngör Dilmen", eser: "Ben Anadolu" },
+        { yazar: "Güngör Dilmen", eser: "Bağdat Hatun" },
+        { yazar: "Güngör Dilmen", eser: "Devlet Kuşu (Akad'ın Yayı)" },
+        { yazar: "Recep Bilginer", eser: "Sarı Naciye" },
+        { yazar: "Recep Bilginer", eser: "İsyancılar" },
+        { yazar: "Recep Bilginer", eser: "Parkta Bir Sonbahar Günüydü" },
+        { yazar: "Recep Bilginer", eser: "Mevlana (Tiyatro)" },
+        { yazar: "Recep Bilginer", eser: "Ben Devletim" },
+        { yazar: "Refik Erduran", eser: "Cengiz Han'ın Bisikleti" },
+        { yazar: "Refik Erduran", eser: "Karayar Köprüsü" },
+        { yazar: "Refik Erduran", eser: "Büyük Jüstinyen" },
+        { yazar: "Refik Erduran", eser: "Direklerarası" },
+        { yazar: "Turgut Özakman", eser: "Şu Çılgın Türkler" },
+        { yazar: "Turgut Özakman", eser: "Diriliş - Çanakkale 1915" },
+        { yazar: "Turgut Özakman", eser: "Cumhuriyet - Türk Mucizesi" },
+        { yazar: "Turgut Özakman", eser: "Ocak (Tiyatro)" },
+        { yazar: "Turgut Özakman", eser: "Paramparça" },
+        { yazar: "Turgut Özakman", eser: "Kanaviçe" },
+        { yazar: "Turgut Özakman", eser: "Duvarların Ötesi" },
+        { yazar: "Turgut Özakman", eser: "Resimli Osmanlı Tarihi" },
+        { yazar: "Turgut Özakman", eser: "Fehim Paşa Konağı" }
+    ]
+};
+
+// GLOBAL DEĞİŞKENLER
+let currentPool = [];
+let currentModeAuthors = []; 
+let currentQuestion = {};
+let maxQuestionsInMode = 0; 
+let totalQuestionsCount = 0;
+let correctAnswersCount = 0;
+let timerInterval = null;
+let totalSeconds = 0;
+
+// OYUN BAŞLATMA FONKSİYONU
+function selectMode(mode) {
+    document.querySelectorAll('.mode-btn').forEach(btn => btn.classList.remove('active'));
+    if(event) event.currentTarget.classList.add('active');
+
+    // Havuzu kopyala
+    if (mode === 'karasik') {
+        currentPool = [];
+        for (let key in database) {
+            currentPool = currentPool.concat(JSON.parse(JSON.stringify(database[key])));
+        }
+    } else {
+        currentPool = JSON.parse(JSON.stringify(database[mode]));
+    }
+
+    // Bu döneme ait toplam eser sayısını sabitle
+    maxQuestionsInMode = currentPool.length;
+
+    // Şıklar için YALNIZCA bu dönemin yazarlarını topla (Dönem izolasyonu)
+    currentModeAuthors = [];
+    currentPool.forEach(item => {
+        if (!currentModeAuthors.includes(item.yazar)) {
+            currentModeAuthors.push(item.yazar);
+        }
+    });
+
+    // Değerleri sıfırla
+    totalQuestionsCount = 0;
+    correctAnswersCount = 0;
+    updateProgressDisplay();
+    document.getElementById('correct-count').innerText = correctAnswersCount;
+
+    // Kronometre sıfırla
+    clearInterval(timerInterval);
+    totalSeconds = 0;
+    document.getElementById('timer').innerText = "00:00";
+    timerInterval = setInterval(updateTimer, 1000);
+
+    // Ekran düzenleri
+    document.getElementById('welcome-box').style.display = 'none';
+    document.getElementById('result-area').style.display = 'none';
+    document.getElementById('game-area').style.display = 'block';
+
+    generateQuestion();
+}
+
+// İLERLEME SAYACINI GÜNCELLEME
+function updateProgressDisplay() {
+    document.getElementById('progress-count').innerText = `${totalQuestionsCount} / ${maxQuestionsInMode}`;
+}
+
+// SORU ÜRETME FONKSİYONU
+function generateQuestion() {
+    // Havuzda eser kalmadıysa bitir
+    if (currentPool.length === 0) {
+        endGame();
+        return;
+    }
+
+    // Rastgele bir eser seç ve havuzdan çıkar
+    const randomIndex = Math.floor(Math.random() * currentPool.length);
+    currentQuestion = currentPool[randomIndex];
+    currentPool.splice(randomIndex, 1); 
+
+    document.getElementById('item-name').innerText = currentQuestion.eser;
+
+    // Şık sayısı (Dönemdeki yazar sayısı 3'ten azsa koruma amaçlı düşer, normalde 3 şık)
+    let optionCount = (currentModeAuthors.length >= 3) ? 3 : currentModeAuthors.length;
+    if (optionCount < 2) optionCount = 2; 
+
+    // Doğru şıkkı ekle
+    let options = [currentQuestion.yazar];
+    let attempts = 0;
+    
+    // Yanlış şıkları SADECE bu dönemin yazarlarından seç
+    while (options.length < optionCount && attempts < 100) {
+        let wrongAuthor = currentModeAuthors[Math.floor(Math.random() * currentModeAuthors.length)];
+        if (!options.includes(wrongAuthor)) {
+            options.push(wrongAuthor);
+        }
+        attempts++;
+    }
+
+    // Eğer havuzda yeterli farklı yazar yoksa (Örn: İslamiyet öncesinde az kişi var), genel havuzdan takviye yap
+    if (options.length < optionCount) {
+        let allAuthors = [];
+        for (let key in database) {
+            database[key].forEach(i => { if(!allAuthors.includes(i.yazar)) allAuthors.push(i.yazar); });
+        }
+        while (options.length < optionCount) {
+            let wrongAuthor = allAuthors[Math.floor(Math.random() * allAuthors.length)];
+            if (!options.includes(wrongAuthor)) {
+                options.push(wrongAuthor);
+            }
+        }
+    }
+
+    // Şıkları karıştır
+    options.sort(() => Math.random() - 0.5);
+
+    // Butonları oluştur
+    const optionsBox = document.getElementById('options-box');
+    optionsBox.innerHTML = '';
+
+    options.forEach(author => {
+        const btn = document.createElement('button');
+        btn.className = 'option-btn';
+        btn.innerHTML = `<span>${author}</span><span class="feedback"></span>`;
+        btn.onclick = () => checkAnswer(btn, author);
+        optionsBox.appendChild(btn);
+    });
+}
+
+// CEVAP KONTROL FONKSİYONU
+function checkAnswer(selectedButton, chosenAuthor) {
+    const buttons = document.querySelectorAll('.option-btn');
+    buttons.forEach(btn => btn.disabled = true);
+    
+    totalQuestionsCount++;
+    updateProgressDisplay();
+
+    if (chosenAuthor === currentQuestion.yazar) {
+        selectedButton.classList.add('correct');
+        selectedButton.querySelector('.feedback').innerText = '✓';
+        correctAnswersCount++;
+        document.getElementById('correct-count').innerText = correctAnswersCount;
+    } else {
+        selectedButton.classList.add('wrong');
+        selectedButton.querySelector('.feedback').innerText = '✗';
+
+        // Doğru şıkkı yeşil yakarak göster
+        buttons.forEach(btn => {
+            if (btn.innerText.trim().startsWith(currentQuestion.yazar)) {
+                btn.classList.add('correct');
+                btn.querySelector('.feedback').innerText = '✓';
+            }
+        });
+    }
+
+    // 1 saniye sonra sonraki soruya aktar
+    setTimeout(() => {
+        generateQuestion();
+    }, 1000);
+}
+
+// OYUN BİTİŞ EKRANI FONKSİYONU
+function endGame() {
+    clearInterval(timerInterval);
+    document.getElementById('game-area').style.display = 'none';
+    document.getElementById('result-area').style.display = 'block';
+
+    const finalTime = document.getElementById('timer').innerText;
+    const successRate = totalQuestionsCount > 0 ? Math.round((correctAnswersCount / totalQuestionsCount) * 100) : 0;
+
+    document.getElementById('result-stats').innerHTML = `
+        🎯 Dönemdeki Toplam Eser: <b>${maxQuestionsInMode}</b> <br>
+        ✅ Doğru Sayısı: <b>${correctAnswersCount}</b> <br>
+        ❌ Yanlış Sayısı: <b>${totalQuestionsCount - correctAnswersCount}</b> <br>
+        📊 Başarı Yüzdesi: <b>%${successRate}</b>
+    `;
+    document.getElementById('result-time').innerText = `⏱️ Testi bitirme süreniz: ${finalTime}`;
+}
+
+// KRONOMETRE
+function updateTimer() {
+    totalSeconds++;
+    let minutes = Math.floor(totalSeconds / 60);
+    let seconds = totalSeconds % 60;
+
+    minutes = minutes < 10 ? "0" + minutes : minutes;
+    seconds = seconds < 10 ? "0" + seconds : seconds;
+
+    document.getElementById('timer').innerText = minutes + ":" + seconds;
+}
+</script>
+
+</body>
+</html>
